@@ -38,8 +38,7 @@ El sistema opera de la siguiente forma:
 
 ---
 
-## 📂 Contenido de la Wiki    
-- [Diagrama de Actividad](Actividad)  
+## 📂 Contenido de la Wiki     
 - [Código del Periférico (I2C Slave)](Codigo-Periferico)  
 - [Código del Controlador (I2C Master)](Codigo-Controlador)  
 - [Configuración del Dashboard en ThingSpeak](Dashboard)  
