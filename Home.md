@@ -43,8 +43,7 @@ El sistema opera de la siguiente forma:
 - [Código del Controlador (I2C Master)](Codigo-Controlador)  
 - [Configuración del Dashboard en ThingSpeak](Dashboard)  
 - [Pruebas y Resultados](Resultados)  
-- [Video Demostrativo](Video)  
-- [Conclusiones](Conclusiones)  
+- [Video Demostrativo](Video)   
 
 ---
 
