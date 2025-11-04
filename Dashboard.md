@@ -22,15 +22,32 @@ Para lograr la integración se requiere:
 Por comodidad, aquí se muestra un fragmento clave del código que ya usas, junto con comentarios más detallados sobre cómo se adaptaría para SmartThings:
 
 ```python
+"""
+ThingSpeak Publisher for Arduino Distance Sensor
+------------------------------------------------
+This script reads distance data from Arduino via Serial
+and publishes it to ThingSpeak.
+
+Requirements:
+    pip install pyserial requests
+
+Usage:
+    1. Upload Arduino sketch to Arduino UNO
+    2. Connect Arduino to computer via USB
+    3. Update COM_PORT variable to match your Arduino port
+    4. Run: python thingspeak_publisher.py
+
+Author: 2025
+"""
+
 import serial
 import requests
 import time
 import sys
-# Para SmartThings podrías usar:
-# from smartthings import SmartThings
 
 # ==================== CONFIGURATION ====================
-COM_PORT = 'COM3'  # Cambiar por tu puerto
+# Serial Configuration
+COM_PORT = 'COM3'  # Change this! Windows: 'COM3', Linux/Mac: '/dev/ttyUSB0' or '/dev/ttyACM0'
 BAUD_RATE = 9600
 TIMEOUT = 2
 
@@ -39,101 +56,143 @@ CHANNEL_ID = '3134651'
 WRITE_API_KEY = 'RKN0TMUOGRIXFX7Z'
 THINGSPEAK_URL = f'https://api.thingspeak.com/update'
 
-# SmartThings Configuration (ejemplo)
-SMARTTHINGS_TOKEN = 'TU_TOKEN_SMARTTHINGS'
-SMARTTHINGS_DEVICE_ID = 'TU_DEVICE_ID'
-SMARTTHINGS_API_URL = 'https://api.smartthings.com/v1/devices/{deviceId}/commands'
+# ==================== FUNCTIONS ====================
 
 def publish_to_thingspeak(distance):
-    payload = {
-        'api_key': WRITE_API_KEY,
-        'field1': distance
-    }
-    response = requests.get(THINGSPEAK_URL, params=payload, timeout=10)
-    if response.status_code == 200 and response.text != '0':
-        print(f"✓ Published to ThingSpeak - Entry ID: {response.text}")
-        return True
-    else:
-        print(f"✗ ThingSpeak error: {response.status_code}")
+    """
+    Publish distance value to ThingSpeak channel.
+    
+    Args:
+        distance (float): Distance value in centimeters
+        
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    try:
+        payload = {
+            'api_key': WRITE_API_KEY,
+            'field1': distance  # Distance goes to field1
+        }
+        
+        response = requests.get(THINGSPEAK_URL, params=payload, timeout=10)
+        
+        if response.status_code == 200:
+            entry_id = response.text
+            if entry_id != '0':
+                print(f"✓ Published to ThingSpeak - Entry ID: {entry_id}")
+                return True
+            else:
+                print("✗ ThingSpeak returned 0 (possible rate limit or error)")
+                return False
+        else:
+            print(f"✗ HTTP Error: {response.status_code}")
+            return False
+            
+    except requests.exceptions.RequestException as e:
+        print(f"✗ Network error: {e}")
+        return False
+    except Exception as e:
+        print(f"✗ Unexpected error: {e}")
         return False
 
-def update_smartthings(distance):
-    # Enviar comando o actualizar atributo del dispositivo virtual en SmartThings
-    headers = {
-        'Authorization': f'Bearer {SMARTTHINGS_TOKEN}',
-        'Content-Type': 'application/json'
-    }
-    body = {
-        "commands": [
-            {
-                "component": "main",
-                "capability": "measurement.distance",
-                "command": "setDistance",
-                "arguments": [distance]
-            },
-            {
-                "component": "main",
-                "capability": "alarm",
-                "command": "setAlarm",
-                "arguments": [distance < 20]
-            }
-        ]
-    }
-    url = SMARTTHINGS_API_URL.format(deviceId=SMARTTHINGS_DEVICE_ID)
-    resp = requests.post(url, json=body, headers=headers, timeout=10)
-    if resp.status_code == 200 or resp.status_code == 202:
-        print("✓ SmartThings updated")
-        return True
-    else:
-        print(f"✗ SmartThings error: {resp.status_code}")
-        return False
 
 def parse_arduino_data(line):
+    """
+    Parse data line from Arduino.
+    
+    Expected format: DISTANCE:<value>
+    
+    Args:
+        line (str): Line from Arduino serial
+        
+    Returns:
+        float or None: Distance value if valid, None otherwise
+    """
     line = line.strip()
+    
     if line.startswith('DISTANCE:'):
         try:
-            return float(line.split(':')[1])
+            distance_str = line.split(':')[1]
+            distance = float(distance_str)
+            return distance
         except (IndexError, ValueError) as e:
             print(f"✗ Parse error: {e}")
             return None
+    
     return None
 
+
 def main():
+    """
+    Main function - Connect to Arduino and publish data to ThingSpeak.
+    """
     print("=" * 60)
-    print("SmartThings & ThingSpeak Publisher for Distance Sensor")
+    print("ThingSpeak Publisher for Arduino Distance Sensor")
     print("=" * 60)
+    print(f"Channel ID: {CHANNEL_ID}")
     print(f"COM Port: {COM_PORT}")
+    print(f"Baud Rate: {BAUD_RATE}")
+    print("=" * 60)
     
+    # Try to connect to Arduino
     try:
+        print(f"\nConnecting to Arduino on {COM_PORT}...")
         ser = serial.Serial(COM_PORT, BAUD_RATE, timeout=TIMEOUT)
-        time.sleep(2)
+        time.sleep(2)  # Wait for Arduino to reset after serial connection
         print("✓ Connected to Arduino")
-
+        print("\nListening for data... (Press Ctrl+C to stop)\n")
+        
     except serial.SerialException as e:
-        print(f"✗ Could not open serial port {COM_PORT}: {e}")
+        print(f"✗ Could not open serial port {COM_PORT}")
+        print(f"Error: {e}")
+        print("\nTroubleshooting:")
+        print("1. Check if Arduino is connected")
+        print("2. Verify the correct COM port")
+        print("3. Close Arduino IDE Serial Monitor if open")
+        print("4. On Linux/Mac, you may need permissions: sudo chmod 666 /dev/ttyUSB0")
         sys.exit(1)
-
+    
+    # Main loop - Read from Arduino and publish to ThingSpeak
     try:
         while True:
             if ser.in_waiting > 0:
                 line = ser.readline().decode('utf-8', errors='ignore')
+                
+                # Print all Arduino messages
                 print(f"Arduino: {line.strip()}")
+                
+                # Check if this is distance data
                 distance = parse_arduino_data(line)
+                
                 if distance is not None:
-                    print(f"📏 Distance measured: {distance} cm")
+                    print(f"\n📏 Distance measured: {distance} cm")
                     
-                    if publish_to_thingspeak(distance):
-                        print("📤 Data sent to ThingSpeak")
+                    # Publish to ThingSpeak
+                    success = publish_to_thingspeak(distance)
                     
-                    if update_smartthings(distance):
-                        print("📲 SmartThings dashboard updated")
+                    if success:
+                        print(f"📤 Data successfully sent to ThingSpeak")
+                        print(f"🌐 View your data: https://thingspeak.com/channels/{CHANNEL_ID}\n")
+                    else:
+                        print("⚠️  Failed to send data to ThingSpeak\n")
                     
+                    # ThingSpeak free tier: minimum 15 seconds between updates
+                    # Arduino handles timing, but we add a small delay here too
                     time.sleep(1)
-
+    
     except KeyboardInterrupt:
         print("\n\n⚠️  Interrupted by user")
+        print("Closing connection...")
+        
+    except Exception as e:
+        print(f"\n✗ Unexpected error: {e}")
+        
     finally:
         if 'ser' in locals() and ser.is_open:
             ser.close()
             print("✓ Serial port closed")
         print("Program terminated.")
+
+
+if __name__ == "__main__":
+    main()
