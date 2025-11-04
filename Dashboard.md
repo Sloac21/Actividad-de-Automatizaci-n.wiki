@@ -13,8 +13,8 @@ Aunque la parte Python principal publica datos a ThingSpeak, también se conecta
 - Activación de rutinas o escenas en SmartThings cuando la distancia cae por debajo de un umbral.
 
 Para lograr la integración se requiere:  
-1. Crear un *Personal Access Token* en la plataforma SmartThings. :contentReference[oaicite:2]{index=2}  
-2. Utilizar la librería `python-smartthings` (o realizar llamadas directas a la API REST de SmartThings). :contentReference[oaicite:3]{index=3}  
+1. Crear un *Personal Access Token* en la plataforma SmartThings. 
+2. Utilizar la siguiente informacion en el codigo generado CHANNEL_ID, WRITE_API_KEY y THINGSPEAK_URL.  
 3. Crear un "Device" virtual en SmartThings que reciba los valores de distancia con capacidad de medida y estado de alerta.  
 4. En Python, tras recibir el dato de distancia, enviar un comando o actualizar el atributo del dispositivo SmartThings mediante la API.
 
