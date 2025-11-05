@@ -52,6 +52,7 @@ La solución propuesta implementa un sistema **jerárquico de dos capas** y una 
 - [Código del Controlador (I2C Master)](Codigo-Controlador)  
 - [Configuración del Dashboard en ThingSpeak](Dashboard)  
 - [Pruebas y Resultados](Resultados)  
+- [🔁 Diagrama de Flujo del Sistema](Flujo-General-del-Sistema)
 - [Video Demostrativo](Video)   
 
 ---
