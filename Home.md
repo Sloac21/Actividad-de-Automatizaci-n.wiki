@@ -68,6 +68,8 @@ Proyecto desarrollado para el curso *Automatización
 
 ### Actas
 
+---
+
 # 🧾 Acta 1 - Inicio del Proyecto
 **Fecha:** 27 de octubre de 2025  
 **Lugar:** Universidad de La Sabana – Facultad de Ingeniería  
