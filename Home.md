@@ -59,7 +59,7 @@ La solución propuesta implementa un sistema **jerárquico de dos capas** y una 
 
 ## ✍️ Autores  
 **Universidad de La Sabana – Facultad de Ingeniería**  
-Proyecto desarrollado para el curso *Automatización y Control de Procesos (ACP)*  
+Proyecto desarrollado para el curso *Automatización 
 **Equipo:**  
 - 👤 *Manuel Felipe Paredes* – COnfiguracion codigo python, smarthings dashboard y montaje circuito  
 - 👤 *Samuel Lopez Acosta* – Configuracion I2C Master Slave y montaje circuito
