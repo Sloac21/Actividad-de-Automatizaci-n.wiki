@@ -29,45 +29,58 @@ La **FSM (Finite State Machine)** implementa cuatro estados principales:
 
 ```cpp
 /**
- * Arduino Principal - Maestro I2C con FSM y Serial a ThingSpeak
- * -----------------------------------------------------------
- * Este Arduino recibe datos del sensor vía I2C desde el Arduino secundario,
- * ejecuta la FSM completa, controla el LED y envía datos por Serial a Python.
+ * Arduino Principal – Control Maestro I2C con Máquina de Estados (FSM)
+ * -------------------------------------------------------------------
+ * Este programa se ejecuta en el Arduino principal. Su función es recibir la 
+ * medición de distancia que envía el Arduino secundario (esclavo) a través de I2C, 
+ * procesarla dentro de una máquina de estados, encender un LED si el objeto está 
+ * demasiado cerca y enviar la información por el puerto serial hacia un script 
+ * en Python, que luego la publica en ThingSpeak.
  * 
- * Hardware: Arduino UNO R3, LED
- * Comunicación: 
- *   - I2C Master (recibe de esclavo 0x08)
- *   - Serial a Python para ThingSpeak
+ * Hardware utilizado:
+ *  - Arduino UNO R3 (maestro)
+ *  - LED integrado en el pin 13
+ * 
+ * Comunicación:
+ *  - I2C como maestro (dirección del esclavo: 0x08)
+ *  - Comunicación Serial hacia Python
+ * 
  * Conexiones I2C:
- *   - SDA -> Pin A4
- *   - SCL -> Pin A5
- *   - GND -> GND común entre ambos Arduinos
+ *  - SDA -> Pin A4
+ *  - SCL -> Pin A5
+ *  - GND compartido entre ambos Arduinos
  */
 
 #include <Wire.h>
 
 // ==================== CONFIGURACIÓN I2C ====================
-#define I2C_SLAVE_ADDRESS 0x08  // Dirección del Arduino esclavo
+// Dirección I2C del Arduino esclavo que envía la distancia medida
+#define I2C_SLAVE_ADDRESS 0x08  
 
-// ==================== CONFIGURACIÓN GPIO ====================
-const int LED_PIN = 13;     // LED actuador (built-in LED)
+// ==================== CONFIGURACIÓN DE PINES ====================
+// LED que actúa como indicador visual cuando hay una alerta
+const int LED_PIN = 13;     
 
-// ==================== VARIABLES ====================
-float distance = 0;  // Distancia recibida por I2C
+// ==================== VARIABLES GLOBALES ====================
+// Variable para guardar la distancia recibida desde el esclavo
+float distance = 0;  
 
-// ==================== FSM STATES ====================
+// ==================== DEFINICIÓN DE ESTADOS ====================
+// La máquina de estados maneja el flujo principal del programa
 enum State {
-  STATE_READ_I2C,
-  STATE_CHECK_ALERT,
-  STATE_SEND_SERIAL,
-  STATE_IDLE
+  STATE_READ_I2C,      // Lee la distancia desde el esclavo
+  STATE_CHECK_ALERT,   // Verifica si hay una alerta de proximidad
+  STATE_SEND_SERIAL,   // Envía los datos por Serial a Python
+  STATE_IDLE           // Espera antes de iniciar un nuevo ciclo
 };
 
-State currentState = STATE_READ_I2C;
-unsigned long previousMillis = 0;
-const long interval = 15000;  // 15 segundos (límite ThingSpeak free tier)
+State currentState = STATE_READ_I2C;  // Estado inicial del sistema
+unsigned long previousMillis = 0;     // Marca de tiempo para el intervalo
+const long interval = 15000;          // Tiempo de espera (15 s) antes del siguiente ciclo
 
-// ==================== FUNCIONES ====================
+// ==================== FUNCIÓN: Lectura por I2C ====================
+// Solicita 4 bytes al esclavo y los interpreta como un número tipo float.
+// Si la lectura falla, devuelve -1 como indicador de error.
 float readDistanceI2C() {
   Wire.requestFrom(I2C_SLAVE_ADDRESS, 4);
   
@@ -79,33 +92,38 @@ float readDistanceI2C() {
     float* distancePtr = (float*)distanceBytes;
     return *distancePtr;
   } else {
-    Serial.println("ERROR: I2C communication failed");
+    Serial.println("ERROR: No se pudo comunicar con el esclavo por I2C");
     return -1;
   }
 }
 
-// ==================== SETUP ====================
+// ==================== CONFIGURACIÓN INICIAL ====================
+// Se ejecuta una sola vez al encender el Arduino.
+// Inicializa la comunicación Serial e I2C, y configura el LED.
 void setup() {
   Serial.begin(9600);
   pinMode(LED_PIN, OUTPUT);
   Wire.begin();
   
-  Serial.println("SYSTEM: Arduino Master I2C Started");
-  Serial.println("SYSTEM: Waiting for measurements...");
+  Serial.println("Sistema iniciado: Arduino Maestro en modo I2C");
+  Serial.println("Esperando mediciones desde el esclavo...");
   delay(2000);
 }
 
-// ==================== LOOP CON FSM ====================
+// ==================== BUCLE PRINCIPAL (FSM) ====================
+// Implementa la lógica del sistema usando una máquina de estados.
+// Cada estado cumple una función específica y cambia al siguiente.
 void loop() {
   switch (currentState) {
+
     case STATE_READ_I2C:
       Serial.println("STATE: READ_I2C");
       distance = readDistanceI2C();
       if (distance < 0) {
-        Serial.println("ERROR: Could not read from I2C slave");
+        Serial.println("ERROR: Falló la lectura desde el esclavo");
         distance = 0;
       } else {
-        Serial.print("DATA: Distance received = ");
+        Serial.print("Distancia recibida: ");
         Serial.print(distance);
         Serial.println(" cm");
       }
@@ -116,7 +134,7 @@ void loop() {
       Serial.println("STATE: CHECK_ALERT");
       if (distance > 0 && distance < 20) {
         digitalWrite(LED_PIN, HIGH);
-        Serial.println("ALERT: Object too close!");
+        Serial.println("ALERTA: Objeto demasiado cerca");
       } else {
         digitalWrite(LED_PIN, LOW);
       }
@@ -127,17 +145,18 @@ void loop() {
       Serial.println("STATE: SEND_SERIAL");
       Serial.print("DISTANCE:");
       Serial.println(distance);
-      Serial.println("STATUS: Data sent to Python");
+      Serial.println("Datos enviados a Python para publicación en ThingSpeak");
       previousMillis = millis();
       currentState = STATE_IDLE;
       break;
 
     case STATE_IDLE:
       if (millis() - previousMillis >= interval) {
-        Serial.println("STATE: IDLE -> Starting new cycle");
+        Serial.println("STATE: IDLE -> Iniciando nuevo ciclo de medición");
         Serial.println("-----------------------------------");
         currentState = STATE_READ_I2C;
       }
       break;
   }
 }
+
