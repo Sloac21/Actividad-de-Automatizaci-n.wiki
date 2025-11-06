@@ -29,26 +29,10 @@ La **FSM (Finite State Machine)** implementa cuatro estados principales:
 
 ```cpp
 /**
- * Arduino Principal – Control Maestro I2C con Máquina de Estados (FSM)
- * -------------------------------------------------------------------
- * Este programa se ejecuta en el Arduino principal. Su función es recibir la 
- * medición de distancia que envía el Arduino secundario (esclavo) a través de I2C, 
- * procesarla dentro de una máquina de estados, encender un LED si el objeto está 
- * demasiado cerca y enviar la información por el puerto serial hacia un script 
- * en Python, que luego la publica en ThingSpeak.
- * 
- * Hardware utilizado:
- *  - Arduino UNO R3 (maestro)
- *  - LED integrado en el pin 13
- * 
- * Comunicación:
- *  - I2C como maestro (dirección del esclavo: 0x08)
- *  - Comunicación Serial hacia Python
- * 
- * Conexiones I2C:
- *  - SDA -> Pin A4
- *  - SCL -> Pin A5
- *  - GND compartido entre ambos Arduinos
+ Arduino Principal. I2C maestro dirección del esclavo: 0x08)
+    I2C:
+  SDA -> Pin A4
+  SCL -> Pin A5
  */
 
 #include <Wire.h>
