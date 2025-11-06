@@ -30,46 +30,53 @@ Cada vez que el **maestro I2C** solicita información, el esclavo envía el valo
 
 ```cpp
 /**
- * Arduino Secundario - Esclavo I2C con Sensor HC-SR04
- * -----------------------------------------------------------
- * Este Arduino lee el sensor ultrasónico y envía la distancia
- * por I2C al Arduino principal cuando este la solicita.
+ * Arduino Secundario – Esclavo I2C con Sensor Ultrasónico HC-SR04
+ * -------------------------------------------------------------------
+ * Este programa se ejecuta en el Arduino secundario. Su función principal
+ * es medir la distancia con el sensor ultrasónico HC-SR04 y enviar ese valor 
+ * al Arduino maestro a través de la comunicación I2C cuando este se lo solicite.
  * 
- * Hardware: Arduino UNO R3, HC-SR04 Ultrasonic Sensor
- * Comunicación: I2C Slave (dirección 0x08)
+ * Hardware utilizado:
+ *  - Arduino UNO R3 (esclavo)
+ *  - Sensor ultrasónico HC-SR04
+ * 
+ * Comunicación:
+ *  - I2C en modo esclavo (dirección 0x08)
+ * 
  * Conexiones I2C:
- *   - SDA -> Pin A4
- *   - SCL -> Pin A5
- *   - GND -> GND común entre ambos Arduinos
+ *  - SDA -> Pin A4
+ *  - SCL -> Pin A5
+ *  - GND compartido entre ambos Arduinos
  */
 
 #include <Wire.h>
 
 // ==================== CONFIGURACIÓN I2C ====================
-#define I2C_SLAVE_ADDRESS 0x08  // Dirección I2C del esclavo
+// Dirección que identifica al esclavo en la red I2C
+#define I2C_SLAVE_ADDRESS 0x08  
 
-// ==================== CONFIGURACIÓN GPIO ====================
-const int TRIG_PIN = 9;     // HC-SR04 Trigger pin
-const int ECHO_PIN = 10;    // HC-SR04 Echo pin
+// ==================== CONFIGURACIÓN DE PINES ====================
+// Pines del sensor ultrasónico HC-SR04
+const int TRIG_PIN = 9;     
+const int ECHO_PIN = 10;    
 
-// ==================== VARIABLES ====================
-float distance = 0;  // Distancia en centímetros
+// ==================== VARIABLES GLOBALES ====================
+// Variable donde se guarda la distancia medida (en cm)
+float distance = 0;  
 
-// ==================== FSM STATES ====================
+// ==================== DEFINICIÓN DE ESTADOS ====================
+// En este caso solo hay un estado: leer el sensor de forma continua
 enum State {
   STATE_READ_SENSOR
 };
 
-State currentState = STATE_READ_SENSOR;
-unsigned long previousMillis = 0;
-const long interval = 100;  // Leer sensor cada 100ms
+State currentState = STATE_READ_SENSOR;  // Estado inicial
+unsigned long previousMillis = 0;        // Para controlar el tiempo de muestreo
+const long interval = 100;               // Intervalo de lectura: cada 100 ms
 
-// ==================== FUNCIONES ====================
-
-/**
- * Mide la distancia usando el sensor HC-SR04
- * Retorna distancia en centímetros
- */
+// ==================== FUNCIÓN: Medición con HC-SR04 ====================
+// Envía un pulso al sensor y mide el tiempo que tarda en regresar.
+// A partir de ese tiempo calcula la distancia en centímetros.
 float measureDistance() {
   digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
@@ -78,30 +85,33 @@ float measureDistance() {
   delayMicroseconds(10);
   digitalWrite(TRIG_PIN, LOW);
   
+  // Mide el tiempo del eco. Si tarda demasiado, devuelve -1
   long duration = pulseIn(ECHO_PIN, HIGH, 30000);
   
   if (duration == 0) {
-    return -1;  // Timeout - sin objeto detectado
+    return -1;  // No se detectó un objeto
   }
   
+  // Conversión del tiempo medido a distancia (cm)
   float dist = duration * 0.034 / 2;
   return dist;
 }
 
-/**
- * Callback cuando el maestro solicita datos por I2C
- * Envía 4 bytes (float) con la distancia
- */
+// ==================== FUNCIÓN: Envío por I2C ====================
+// Se ejecuta automáticamente cuando el maestro solicita datos.
+// Convierte el valor de distancia a bytes y los envía.
 void requestEvent() {
   byte* distanceBytes = (byte*)&distance;
   Wire.write(distanceBytes, 4);
   
-  Serial.print("I2C: Sent distance = ");
+  Serial.print("I2C -> Enviada distancia: ");
   Serial.print(distance);
   Serial.println(" cm");
 }
 
-// ==================== SETUP ====================
+// ==================== CONFIGURACIÓN INICIAL ====================
+// Se ejecuta una sola vez al iniciar el Arduino.
+// Configura los pines, el modo esclavo I2C y activa el callback de envío.
 void setup() {
   Serial.begin(9600);
   
@@ -111,15 +121,17 @@ void setup() {
   Wire.begin(I2C_SLAVE_ADDRESS);
   Wire.onRequest(requestEvent);
   
-  Serial.println("SYSTEM: Arduino Slave I2C Started");
-  Serial.print("SYSTEM: I2C Address = 0x");
+  Serial.println("Sistema iniciado: Arduino Esclavo en modo I2C");
+  Serial.print("Dirección asignada: 0x");
   Serial.println(I2C_SLAVE_ADDRESS, HEX);
-  Serial.println("SYSTEM: Reading sensor continuously...");
+  Serial.println("Midiendo distancia continuamente...");
   
   delay(1000);
 }
 
-// ==================== LOOP ====================
+// ==================== BUCLE PRINCIPAL ====================
+// Lee el sensor cada cierto tiempo y actualiza la variable “distance”.
+// Este valor se mantiene disponible para cuando el maestro lo solicite.
 void loop() {
   switch (currentState) {
     case STATE_READ_SENSOR:
@@ -129,7 +141,7 @@ void loop() {
         distance = measureDistance();
         
         if (distance < 0) {
-          Serial.println("ERROR: No object detected");
+          Serial.println("ERROR: No se detectó objeto");
           distance = 0;
         } else {
           Serial.print("Sensor: ");
