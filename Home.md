@@ -50,7 +50,7 @@ La solución propuesta implementa un sistema **jerárquico de dos capas** y una 
 ## 📂 Contenido de la Wiki     
 - [Código del Periférico (I2C Slave)](Codigo-Periferico)  
 - [Código del Controlador (I2C Master)](Codigo-Controlador)  
-- [Configuración del Dashboard en ThingSpeak](Dashboard)  
+- [Configuración del Dashboard en ThingSpeak](Configuracion SmartThings)  
 - [Pruebas y Resultados](Resultados)  
 - [🔁 Diagrama de Flujo del Sistema](Flujo-General-del-Sistema)
 - [Video Demostrativo](Video)   
