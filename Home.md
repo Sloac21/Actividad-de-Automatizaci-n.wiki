@@ -61,9 +61,8 @@ La solución propuesta implementa un sistema **jerárquico de dos capas** y una 
 **Universidad de La Sabana – Facultad de Ingeniería**  
 Proyecto desarrollado para el curso *Automatización y Control de Procesos (ACP)*  
 **Equipo:**  
-- 👤 *Nombre Integrante 1* –   
-- 👤 *Nombre Integrante 2* –  
-- 👤 *Nombre Integrante 3* -  
+- 👤 *Manuel Felipe Paredes* – COnfiguracion codigo python, smarthings dashboard y montaje circuito  
+- 👤 *Samuel Lopez Acosta* – Configuracion I2C Master Slave y montaje circuito
 
 ---
 
