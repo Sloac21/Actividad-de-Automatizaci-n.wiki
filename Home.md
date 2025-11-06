@@ -66,4 +66,139 @@ Proyecto desarrollado para el curso *Automatización
 
 ---
 
+### Actas
+
+# 🧾 Acta 1 - Inicio del Proyecto
+**Fecha:** 27 de octubre de 2025  
+**Lugar:** Universidad de La Sabana – Facultad de Ingeniería  
+**Curso:** Automatización  
+**Equipo:**
+- 👤 **Manuel Felipe Paredes** – Configuración del código Python, conexión con SmartThings y diseño del dashboard.  
+- 👤 **Samuel López Acosta** – Configuración de la comunicación I2C entre Arduino Maestro y Esclavo, y montaje del circuito electrónico.
+
+---
+
+## 🧠 Objetivo de la reunión
+Definir el alcance del proyecto, responsabilidades individuales y cronograma de trabajo para el desarrollo del sistema de medición de distancia con sensor ultrasónico HC-SR04 y visualización en la nube.
+
+---
+
+## 🧩 Actividades realizadas
+- Se eligió el **sensor HC-SR04** como dispositivo principal de medición.  
+- Se definió la arquitectura **Maestro–Esclavo I2C** entre dos Arduinos UNO.  
+- Se discutió la integración con **ThingSpeak** y **SmartThings** para visualización remota.  
+- Se asignaron responsabilidades individuales.
+
+---
+
+## 📋 Responsabilidades acordadas
+| Integrante | Responsabilidad Principal |
+|-------------|----------------------------|
+| Manuel Felipe Paredes | Configuración de Python para recibir datos seriales y publicarlos en ThingSpeak. |
+| Samuel López Acosta | Configuración del sistema I2C y desarrollo del código del Esclavo con el sensor HC-SR04. |
+
+---
+
+## 📆 Compromisos para la próxima reunión
+- Manuel: Crear script base en Python para leer datos del puerto serial.  
+- Samuel: Implementar lectura de distancia con el sensor HC-SR04 en el Arduino Esclavo.  
+- Ambos: Ensamblar el circuito inicial y verificar la comunicación básica entre módulos.
+
+---
+
+## 📅 Próxima reunión
+**Fecha:** 31 de octubre de 2025  
+**Tema:** Validación de comunicación I2C y envío de datos a ThingSpeak.
+
+# 🧾 Acta 2 - Avance Parcial
+**Fecha:** 31 de octubre de 2025  
+**Lugar:** Universidad de La Sabana – Facultad de Ingeniería  
+**Curso:** Automatización  
+**Equipo:**
+- 👤 **Manuel Felipe Paredes** – Integración del script Python con ThingSpeak y pruebas iniciales del dashboard.  
+- 👤 **Samuel López Acosta** – Comunicación I2C funcional entre Maestro y Esclavo y depuración de lectura de distancia.
+
+---
+
+## 🧠 Objetivo de la reunión
+Revisar el funcionamiento de la comunicación entre ambos Arduinos y comenzar el envío de datos al entorno en la nube (ThingSpeak).
+
+---
+
+## 🧩 Actividades realizadas
+- Comunicación I2C entre Maestro y Esclavo establecida correctamente.  
+- Sensor HC-SR04 calibrado y lectura precisa en centímetros.  
+- Python configurado para recibir los datos desde el puerto serial.  
+- ThingSpeak configurado con canal y clave API.  
+- Se realizaron pruebas de conexión y envío de datos a la nube.
+
+---
+
+## 📋 Responsabilidades acordadas
+| Integrante | Responsabilidad |
+|-------------|-----------------|
+| Manuel Felipe Paredes | Terminar la publicación automática a ThingSpeak y preparar la integración con SmartThings. |
+| Samuel López Acosta | Documentar el código Arduino Maestro y Esclavo con comentarios claros y funcionales. |
+
+---
+
+## 📆 Compromisos para la próxima reunión
+- Manuel: Mostrar dashboard funcional en SmartThings con datos del sensor.  
+- Samuel: Asegurar lectura continua y estable del sensor para pruebas finales.  
+- Ambos: Empezar la documentación en la Wiki y grabar video demostrativo.
+
+---
+
+## 📅 Próxima reunión
+**Fecha:** 5 de noviembre de 2025  
+**Tema:** Pruebas finales, grabación del video y publicación de la Wiki.
+
+# 🧾 Acta 3 - Cierre del Proyecto
+**Fecha:** 5 de noviembre de 2025  
+**Lugar:** Universidad de La Sabana – Facultad de Ingeniería  
+**Curso:** Automatización  
+**Equipo:**
+- 👤 **Manuel Felipe Paredes** – Integración final del código Python con SmartThings y elaboración del dashboard.  
+- 👤 **Samuel López Acosta** – Finalización de la comunicación I2C y pruebas completas del sistema Maestro–Esclavo con el sensor ultrasónico.
+
+---
+
+## 🧠 Objetivo de la reunión
+Realizar las pruebas finales del sistema, verificar el envío de datos a la nube y dejar lista la entrega final con documentación y video.
+
+---
+
+## 🧩 Actividades realizadas
+- Publicación de datos en **ThingSpeak** en tiempo real funcionando correctamente.  
+- Dashboard en **SmartThings** muestra el valor de distancia actualizado.  
+- Sistema Maestro–Esclavo completamente operativo.  
+- Se creó y actualizó la **Wiki del proyecto** en GitHub.  
+- Se grabó y subió el **video demostrativo** del funcionamiento completo.
+
+---
+
+## 📋 Resultados finales
+| Componente | Estado |
+|-------------|--------|
+| Sensor ultrasónico HC-SR04 | ✅ Operativo |
+| Comunicación I2C | ✅ Funcional y estable |
+| Script Python + ThingSpeak | ✅ Correctamente integrado |
+| Dashboard SmartThings | ✅ Muestra datos en tiempo real |
+| Wiki + Video | ✅ Publicados |
+
+---
+
+## 📆 Conclusión
+El proyecto fue exitosamente implementado cumpliendo los objetivos propuestos.  
+El sistema permite **medir distancias mediante un sensor ultrasónico**, transmitir los datos vía **I2C y Python**, y **visualizarlos en la nube** mediante **ThingSpeak y SmartThings**.
+
+---
+
+## 📎 Entregables Finales
+- 📘 Wiki en GitHub (documentación completa)  
+- 🎥 Video demostrativo del funcionamiento  
+- 💾 Códigos de Arduino y Python  
+- 📊 Dashboard operativo en SmartThings  
+
+
 
