@@ -24,7 +24,7 @@ Por comodidad, aquí se muestra un fragmento clave del código que ya usas, junt
 ```python
 """
 Aqui lo que se va a realizar es que se van a publicar los datos que se reciben por medio de comunicacion serial desde el arduino maestro
-
+"""
 import serial
 import requests
 import time
