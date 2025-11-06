@@ -198,5 +198,26 @@ if __name__ == "__main__":
     main()
 ```
 
-### DashBoards
+### 📊 Visualización en el Dashboard de ThingSpeak
+
+El siguiente panel corresponde al **canal de ThingSpeak** donde se publican los datos enviados desde el sistema mediante el script en Python. Este dashboard permite monitorear en tiempo real las lecturas del **sensor ultrasónico HC-SR04**, procesadas por el Arduino maestro y enviadas a la nube.
+
+### 🔴 Widgets del Dashboard
+
+- **Alerta Altura:**  
+  Indicador visual tipo botón que cambia de color según la distancia medida.  
+  En la imagen se muestra en **rojo**, indicando una **alerta de proximidad** (distancia menor a 20 cm).
+
+- **Field 1 Numeric Display:**  
+  Muestra en tiempo real el valor numérico de la distancia medida por el sensor, expresada en **centímetros (cm)**.  
+  En este ejemplo, el valor reportado es **9 cm**.
+
+- **Field 1 Chart – Medidor de Distancia:**  
+  Gráfico de línea que representa la evolución temporal de las mediciones del sensor.  
+  Permite observar variaciones de la distancia a lo largo del tiempo, facilitando la detección de eventos o alertas.
+
+---
+
+📷 **Imagen del Dashboard:**
+
 ![alt](https://github.com/Sloac21/Actividad-de-Automatizaci-n/blob/202cdf3b6bfb52005c0a84603a8d37ca2d6997a6/Dashboard.jpg)
