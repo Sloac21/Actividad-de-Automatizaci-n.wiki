@@ -75,7 +75,7 @@ def publish_to_thingspeak(distance):
 def parse_arduino_data(line):
     """
     aqui lo que sucede es que se recibe una línea del puerto serial y busca un valor de distancia con el formato:
-    DISTANCE:<valor>
+    DISTANCE:valor
     Si el formato es correcto nos da el valor pero sino nos devuelve "none".
     """
     line = line.strip()
