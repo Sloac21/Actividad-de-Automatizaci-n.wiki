@@ -30,53 +30,36 @@ Cada vez que el **maestro I2C** solicita información, el esclavo envía el valo
 
 ```cpp
 /**
- * Arduino Secundario – Esclavo I2C con Sensor Ultrasónico HC-SR04
- * -------------------------------------------------------------------
- * Este programa se ejecuta en el Arduino secundario. Su función principal
- * es medir la distancia con el sensor ultrasónico HC-SR04 y enviar ese valor 
- * al Arduino maestro a través de la comunicación I2C cuando este se lo solicite.
- * 
- * Hardware utilizado:
- *  - Arduino UNO R3 (esclavo)
- *  - Sensor ultrasónico HC-SR04
- * 
- * Comunicación:
- *  - I2C en modo esclavo (dirección 0x08)
- * 
- * Conexiones I2C:
- *  - SDA -> Pin A4
- *  - SCL -> Pin A5
- *  - GND compartido entre ambos Arduinos
+ Arduino Secundario, esclavo I2C con sensor de distancia HC-SR04 
+ (dirección 0x08)
+ Para I2C:
+  SDA -> Pin A4
+  SCL -> Pin A5
+
  */
 
 #include <Wire.h>
 
-// ==================== CONFIGURACIÓN I2C ====================
-// Dirección que identifica al esclavo en la red I2C
+// Dirección del esclavo en la red I2C
 #define I2C_SLAVE_ADDRESS 0x08  
 
-// ==================== CONFIGURACIÓN DE PINES ====================
-// Pines del sensor ultrasónico HC-SR04
+// Pines para la lectura del sensor
 const int TRIG_PIN = 9;     
 const int ECHO_PIN = 10;    
 
-// ==================== VARIABLES GLOBALES ====================
-// Variable donde se guarda la distancia medida (en cm)
+// guarda la distancia medida (cm)
 float distance = 0;  
 
-// ==================== DEFINICIÓN DE ESTADOS ====================
-// En este caso solo hay un estado: leer el sensor de forma continua
 enum State {
-  STATE_READ_SENSOR
+  STATE_READ_SENSOR // leer el sensor
 };
 
-State currentState = STATE_READ_SENSOR;  // Estado inicial
-unsigned long previousMillis = 0;        // Para controlar el tiempo de muestreo
-const long interval = 100;               // Intervalo de lectura: cada 100 ms
+State currentState = STATE_READ_SENSOR;  
+unsigned long previousMillis = 0;        // para controlar cada cuanto se realiza una lectura
+const long interval = 100;               // intervalo entre las lecturas de 100ms
 
-// ==================== FUNCIÓN: Medición con HC-SR04 ====================
-// Envía un pulso al sensor y mide el tiempo que tarda en regresar.
-// A partir de ese tiempo calcula la distancia en centímetros.
+// ==================== Medición ===============
+// envia un pulso al sensor y mide el tiempo que tarda en regresar y con ese tiempo calcula la distancia en centímetros.
 float measureDistance() {
   digitalWrite(TRIG_PIN, LOW);
   delayMicroseconds(2);
@@ -85,21 +68,20 @@ float measureDistance() {
   delayMicroseconds(10);
   digitalWrite(TRIG_PIN, LOW);
   
-  // Mide el tiempo del eco. Si tarda demasiado, devuelve -1
+  // si el tiempo es muy alto devuelve -1 osea un error
   long duration = pulseIn(ECHO_PIN, HIGH, 30000);
   
   if (duration == 0) {
-    return -1;  // No se detectó un objeto
+    return -1;  // no se detecto nada
   }
   
-  // Conversión del tiempo medido a distancia (cm)
+  // se pasa a centimetros
   float dist = duration * 0.034 / 2;
   return dist;
 }
 
-// ==================== FUNCIÓN: Envío por I2C ====================
-// Se ejecuta automáticamente cuando el maestro solicita datos.
-// Convierte el valor de distancia a bytes y los envía.
+// ================== Enviar por I2C ====================
+// Apenas el maestro pida datos se va a correr esta funcion para entregar la medicion
 void requestEvent() {
   byte* distanceBytes = (byte*)&distance;
   Wire.write(distanceBytes, 4);
@@ -110,8 +92,7 @@ void requestEvent() {
 }
 
 // ==================== CONFIGURACIÓN INICIAL ====================
-// Se ejecuta una sola vez al iniciar el Arduino.
-// Configura los pines, el modo esclavo I2C y activa el callback de envío.
+// configuracion inicial
 void setup() {
   Serial.begin(9600);
   
@@ -129,9 +110,9 @@ void setup() {
   delay(1000);
 }
 
-// ==================== BUCLE PRINCIPAL ====================
-// Lee el sensor cada cierto tiempo y actualiza la variable “distance”.
-// Este valor se mantiene disponible para cuando el maestro lo solicite.
+// ================ CICLO PRINCIPAL===========
+// se va leyendo el sensor cada cierto tiempo y actualiza la variable “distance”.
+
 void loop() {
   switch (currentState) {
     case STATE_READ_SENSOR:
