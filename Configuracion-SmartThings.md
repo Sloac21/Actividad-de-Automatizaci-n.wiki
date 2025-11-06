@@ -197,5 +197,6 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
 ### DashBoards
- 
+![alt](https://github.com/Sloac21/Actividad-de-Automatizaci-n/blob/202cdf3b6bfb52005c0a84603a8d37ca2d6997a6/Dashboard.jpg)
