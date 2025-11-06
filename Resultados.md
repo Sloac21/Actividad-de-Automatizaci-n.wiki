@@ -8,6 +8,13 @@ En el dashboard se observaron los siguientes resultados:
 - El indicador de alerta se activó correctamente cuando la distancia fue menor a **20 cm**.  
 - Los datos se actualizaron en ThingSpeak con un intervalo promedio de **15 segundos**, sin pérdida significativa de información.
 
+## Imagenes Montaje
+
+![alt](https://github.com/Sloac21/Actividad-de-Automatizaci-n/blob/9d60931ac3dd63960acfc1dedfd6b597ef21cf67/WhatsApp%20Image%202025-11-05%20at%2020.11.53_3282ad68.jpg)
+![alt](https://github.com/Sloac21/Actividad-de-Automatizaci-n/blob/9d60931ac3dd63960acfc1dedfd6b597ef21cf67/WhatsApp%20Image%202025-11-05%20at%2020.11.53_d296ebd2.jpg)
+![alt](https://github.com/Sloac21/Actividad-de-Automatizaci-n/blob/9d60931ac3dd63960acfc1dedfd6b597ef21cf67/WhatsApp%20Image%202025-11-05%20at%2020.11.53_f5106f5d.jpg)
+
+
 ### ✅ Conclusión
 
 El sistema demostró un funcionamiento estable y confiable, cumpliendo con el objetivo de **medir y monitorear distancias en tiempo real** mediante comunicación I2C y visualización en la nube. Esto valida la integración entre hardware (Arduinos y sensor) y software (Python + ThingSpeak) como una solución efectiva para aplicaciones de monitoreo remoto.
