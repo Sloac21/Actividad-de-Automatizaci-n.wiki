@@ -23,21 +23,19 @@ Por comodidad, aquí se muestra un fragmento clave del código que ya usas, junt
 
 ```python
 """
-ThingSpeak Publisher for Arduino Distance Sensor
-------------------------------------------------
-This script reads distance data from Arduino via Serial
-and publishes it to ThingSpeak.
+Publicador de datos en ThingSpeak para sensor de distancia con Arduino
+-----------------------------------------------------------------------
+Este script se encarga de leer los valores de distancia que el Arduino
+envía por el puerto serial y de publicarlos en la plataforma ThingSpeak.
 
-Requirements:
+Requisitos:
     pip install pyserial requests
 
-Usage:
-    1. Upload Arduino sketch to Arduino UNO
-    2. Connect Arduino to computer via USB
-    3. Update COM_PORT variable to match your Arduino port
-    4. Run: python thingspeak_publisher.py
-
-Author: 2025
+Cómo usarlo:
+    1. Cargar el programa correspondiente en el Arduino UNO.
+    2. Conectar el Arduino al computador mediante cable USB.
+    3. Cambiar la variable COM_PORT para que coincida con el puerto usado.
+    4. Ejecutar el script: python thingspeak_publisher.py
 """
 
 import serial
@@ -45,33 +43,27 @@ import requests
 import time
 import sys
 
-# ==================== CONFIGURATION ====================
-# Serial Configuration
-COM_PORT = 'COM3'  # Change this! Windows: 'COM3', Linux/Mac: '/dev/ttyUSB0' or '/dev/ttyACM0'
+# ==================== CONFIGURACIÓN ====================
+# Configuración del puerto serial (depende del sistema operativo)
+COM_PORT = 'COM3'   # En Windows puede ser 'COM3', en Linux/Mac '/dev/ttyUSB0' o '/dev/ttyACM0'
 BAUD_RATE = 9600
 TIMEOUT = 2
 
-# ThingSpeak Configuration
+# Configuración de la conexión con ThingSpeak
 CHANNEL_ID = '3134651'
 WRITE_API_KEY = 'RKN0TMUOGRIXFX7Z'
-THINGSPEAK_URL = f'https://api.thingspeak.com/update'
+THINGSPEAK_URL = 'https://api.thingspeak.com/update'
 
-# ==================== FUNCTIONS ====================
-
+# ==================== FUNCIÓN: Publicar datos ====================
 def publish_to_thingspeak(distance):
     """
-    Publish distance value to ThingSpeak channel.
-    
-    Args:
-        distance (float): Distance value in centimeters
-        
-    Returns:
-        bool: True if successful, False otherwise
+    Envía el valor de la distancia a un canal de ThingSpeak.
+    Devuelve True si el envío fue exitoso, False si ocurrió algún error.
     """
     try:
         payload = {
             'api_key': WRITE_API_KEY,
-            'field1': distance  # Distance goes to field1
+            'field1': distance
         }
         
         response = requests.get(THINGSPEAK_URL, params=payload, timeout=10)
@@ -79,34 +71,29 @@ def publish_to_thingspeak(distance):
         if response.status_code == 200:
             entry_id = response.text
             if entry_id != '0':
-                print(f"✓ Published to ThingSpeak - Entry ID: {entry_id}")
+                print(f"Publicado en ThingSpeak - ID de entrada: {entry_id}")
                 return True
             else:
-                print("✗ ThingSpeak returned 0 (possible rate limit or error)")
+                print("ThingSpeak no aceptó la publicación (posible límite de tiempo o error)")
                 return False
         else:
-            print(f"✗ HTTP Error: {response.status_code}")
+            print(f"Error HTTP: {response.status_code}")
             return False
             
     except requests.exceptions.RequestException as e:
-        print(f"✗ Network error: {e}")
+        print(f"Error de red: {e}")
         return False
     except Exception as e:
-        print(f"✗ Unexpected error: {e}")
+        print(f"Error inesperado: {e}")
         return False
 
 
+# ==================== FUNCIÓN: Interpretar datos de Arduino ====================
 def parse_arduino_data(line):
     """
-    Parse data line from Arduino.
-    
-    Expected format: DISTANCE:<value>
-    
-    Args:
-        line (str): Line from Arduino serial
-        
-    Returns:
-        float or None: Distance value if valid, None otherwise
+    Recibe una línea del puerto serial y busca un valor de distancia con el formato:
+    DISTANCE:<valor>
+    Si el formato es correcto, devuelve el valor numérico; en caso contrario, devuelve None.
     """
     line = line.strip()
     
@@ -116,86 +103,87 @@ def parse_arduino_data(line):
             distance = float(distance_str)
             return distance
         except (IndexError, ValueError) as e:
-            print(f"✗ Parse error: {e}")
+            print(f"Error al procesar el dato: {e}")
             return None
-    
     return None
 
 
+# ==================== FUNCIÓN PRINCIPAL ====================
 def main():
     """
-    Main function - Connect to Arduino and publish data to ThingSpeak.
+    Se encarga de establecer la conexión serial con el Arduino,
+    leer continuamente los datos enviados y publicarlos en ThingSpeak.
     """
     print("=" * 60)
-    print("ThingSpeak Publisher for Arduino Distance Sensor")
+    print("Publicador de datos en ThingSpeak para sensor de distancia")
     print("=" * 60)
-    print(f"Channel ID: {CHANNEL_ID}")
-    print(f"COM Port: {COM_PORT}")
-    print(f"Baud Rate: {BAUD_RATE}")
+    print(f"Canal: {CHANNEL_ID}")
+    print(f"Puerto serial: {COM_PORT}")
+    print(f"Velocidad: {BAUD_RATE} baudios")
     print("=" * 60)
     
-    # Try to connect to Arduino
+    # Conectar con el Arduino
     try:
-        print(f"\nConnecting to Arduino on {COM_PORT}...")
+        print(f"\nConectando al Arduino en {COM_PORT}...")
         ser = serial.Serial(COM_PORT, BAUD_RATE, timeout=TIMEOUT)
-        time.sleep(2)  # Wait for Arduino to reset after serial connection
-        print("✓ Connected to Arduino")
-        print("\nListening for data... (Press Ctrl+C to stop)\n")
+        time.sleep(2)  # Esperar a que el Arduino reinicie tras la conexión
+        print("Conexión establecida con éxito.\n")
+        print("Esperando datos... (Presiona Ctrl+C para detener)\n")
         
     except serial.SerialException as e:
-        print(f"✗ Could not open serial port {COM_PORT}")
+        print(f"No se pudo abrir el puerto serial {COM_PORT}")
         print(f"Error: {e}")
-        print("\nTroubleshooting:")
-        print("1. Check if Arduino is connected")
-        print("2. Verify the correct COM port")
-        print("3. Close Arduino IDE Serial Monitor if open")
-        print("4. On Linux/Mac, you may need permissions: sudo chmod 666 /dev/ttyUSB0")
+        print("\nVerifica los siguientes puntos:")
+        print("1. Que el Arduino esté conectado.")
+        print("2. Que el puerto COM sea el correcto.")
+        print("3. Cierra el monitor serial del IDE si está abierto.")
+        print("4. En Linux/Mac, puede requerir permisos: sudo chmod 666 /dev/ttyUSB0")
         sys.exit(1)
     
-    # Main loop - Read from Arduino and publish to ThingSpeak
+    # Bucle principal
     try:
         while True:
             if ser.in_waiting > 0:
                 line = ser.readline().decode('utf-8', errors='ignore')
                 
-                # Print all Arduino messages
+                # Mostrar todo lo recibido del Arduino
                 print(f"Arduino: {line.strip()}")
                 
-                # Check if this is distance data
+                # Procesar si es un dato de distancia
                 distance = parse_arduino_data(line)
                 
                 if distance is not None:
-                    print(f"\n📏 Distance measured: {distance} cm")
+                    print(f"\nDistancia medida: {distance} cm")
                     
-                    # Publish to ThingSpeak
+                    # Publicar en ThingSpeak
                     success = publish_to_thingspeak(distance)
                     
                     if success:
-                        print(f"📤 Data successfully sent to ThingSpeak")
-                        print(f"🌐 View your data: https://thingspeak.com/channels/{CHANNEL_ID}\n")
+                        print(f"Datos enviados correctamente a ThingSpeak")
+                        print(f"Ver en: https://thingspeak.com/channels/{CHANNEL_ID}\n")
                     else:
-                        print("⚠️  Failed to send data to ThingSpeak\n")
+                        print("Error al enviar los datos a ThingSpeak\n")
                     
-                    # ThingSpeak free tier: minimum 15 seconds between updates
-                    # Arduino handles timing, but we add a small delay here too
+                    # Pequeña pausa antes de leer el siguiente dato
                     time.sleep(1)
     
     except KeyboardInterrupt:
-        print("\n\n⚠️  Interrupted by user")
-        print("Closing connection...")
+        print("\nPrograma detenido por el usuario.")
         
     except Exception as e:
-        print(f"\n✗ Unexpected error: {e}")
+        print(f"\nError inesperado: {e}")
         
     finally:
         if 'ser' in locals() and ser.is_open:
             ser.close()
-            print("✓ Serial port closed")
-        print("Program terminated.")
+            print("Conexión serial cerrada.")
+        print("Programa finalizado.")
 
 
+# ==================== EJECUCIÓN ====================
 if __name__ == "__main__":
     main()
+
 ```
 
 ### 📊 Visualización en el Dashboard de ThingSpeak
