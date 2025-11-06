@@ -53,7 +53,7 @@ La solución propuesta implementa un sistema **jerárquico de dos capas** y una 
 - [Configuración del Dashboard en ThingSpeak](Configuracion-SmartThings)  
 - [Pruebas y Resultados](Resultados)  
 - [🔁 Diagrama de Flujo del Sistema](Flujo-General-del-Sistema)
-- [Video Demostrativo](Video)   
+   
 
 ---
 
